@@ -312,3 +312,48 @@ Someday, maybe
   - [ ] Vocabulary widgets
 - [ ] Implement a CL-v2.js with support for feeds, cold and RDM dataset sources
 
+## GitHub
+
+- [ ] issue #118 delete [email protected] from the email field
+      Just look at existing records, it is safe to delete this since it doesn't validate anyway.
+
+      This has already been fixed for new records, we just need to do data cleanup.
+- [ ] issue #119 alt_name bugs
+      Here's a report from Kathy,
+
+      ```
+
+      Godwin, Holly – alt_name is Godwin-Patrick
+
+      Asimaki, Domniki – alt_name is Assimaki-Dominic
+
+
+      I discovered that if I wrote the alt_name as “Godwin, Patrick” and saved the record, the record came back with two boxes in the alt_name field, with Godwin in the left box, and Patrick in the second one. Ditto for the Asimaki one.
+
+      But if I make it “Godwin-Patrick” or Godwin_Patrick, it’s fine and doesn’t make an extra box. Ditto for Asimaki.  I decide to use the hyphenate version rather than the underscored one for ease of entry. Let me know if it makes a difference.
+
+       ```
+- [ ] issue #120 Need to check the directory look up browser side pull to make sure it is working
+      Kathy reports a problem with importing name information via the browser side directory integration.
+
+      ```
+
+      I’m updating Alessandro Maggi’s record in COLD, and I could not import metadata from the Caltech directory to fil in blank fields. I don’t know if this is a one-off, or if something got switched off when you did the COLD updates.
+
+      ```
+- [ ] issue #121 We should have reports on broken links
+      Broken resolver links
+      Broken DOIs
+      Broken URLs
+- [ ] issue #123 People: one isni value is truncated and has trailing spaces
+      One CaltechPEOPLE record has an `isni` value that is not a valid ISNI: it holds eight digits (`3626 6637`) followed by two trailing spaces. A valid ISNI is 16 characters (15 digits and a check digit, which can be `X`), usually written in four groups of four.
+
+          **How it was found.** The people sync matcher for #122 validates identifiers before it matches or writes anything (DR-0030, outcome `warning`). It reports this value as `malformed_identifier` and never sends it to RDM. RDM's own validator (`idutils` 1.5.1 on the CaltechAUTHORS test instance) also rejects it. It is the only rejection among the 207 ISNIs in `people.jsonl` of 2026-11-10; all 970 ORCIDs pass.
+
+          **Finding the record.** In `people.jsonl`, the person whose `isni` is `3626 6637` once trimmed (or any `isni` that does not match `^\d{4} ?\d{4} ?\d{4} ?\d{3}[\dX]$` after trimming).
+
+          **What to do.** Someone who can check the person's real ISNI should correct it, or clear the field if it is not known. Until then the sync just keeps reporting the warning; nothing is wrongly written.
+
+          **Possible follow-up (separate decision).** The people editor could trim whitespace and check the shape of `orcid` and `isni` on save, so a truncated value cannot be stored again.
+
+      Refs #122.
